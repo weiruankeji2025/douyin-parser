@@ -84,7 +84,7 @@ function render(info) {
   if (info.title) box.appendChild(mk('h3', '', info.title));
   box.appendChild(mk('p', 'meta', info.author ? '作者：' + info.author : ''));
   const ratios = [['1080p 高清', '1080p'], ['720p', '720p'], ['540p', '540p']];
-  const play = (r) => 'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + encodeURIComponent(info.uri) + '&ratio=' + r + '&line=0';
+  const play = (r) => (info.urls && info.urls[r]) || 'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + encodeURIComponent(info.uri) + '&ratio=' + r + '&line=0';
   const video = document.createElement('video');
   video.controls = true; video.src = play('720p');
   if (info.cover) video.poster = info.cover;
