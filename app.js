@@ -43,7 +43,7 @@ function render(info) {
   const play = (r) => (info.urls && info.urls[r]) ||
     'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + encodeURIComponent(info.uri) + '&ratio=' + r + '&line=0';
   const video = document.createElement('video');
-  video.controls = true; video.playsInline = true; video.src = play('720p');
+  video.controls = true; video.playsInline = true; video.preload = 'none'; video.src = play('720p');
   if (info.cover) video.poster = info.cover;
   box.appendChild(video);
   for (const [label, r] of ratios) {
