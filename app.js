@@ -57,6 +57,13 @@ async function parse() {
   try {
     const shareUrl = extractShareUrl(text);
     if (!shareUrl) throw new Error('没找到链接，请粘贴完整分享文案');
+    // 主链路：威软服务端解析接口 / primary: WeiRuan server API
+    try {
+      const api = await fetch('https://weiruan.org/?rest_route=/weiruan-douyin/v1/parse&url=' + encodeURIComponent(shareUrl));
+      const data = await api.json();
+      if (api.ok && data.uri) { render(data); msg(''); return; }
+      throw new Error(data.message || '服务端解析失败');
+    } catch (e) { /* fall through to proxy chain */ }
     let info = null;
     const resolved = await resolveAwemeId(shareUrl);
     if (typeof resolved === 'object') info = resolved.parsed;
@@ -68,7 +75,7 @@ async function parse() {
     render(info);
     msg('');
   } catch (e) {
-    msg('解析失败：' + e.message + '。公共代理偶尔不稳定，稍后重试。');
+    msg('解析失败：' + e.message + '，稍后重试。');
   } finally { $('btn').disabled = false; }
 }
 function render(info) {
