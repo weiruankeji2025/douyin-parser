@@ -24,7 +24,7 @@ async function parse() {
       api = await fetch('https://weiruan.org/?rest_route=/weiruan-douyin/v1/parse&url=' + encodeURIComponent(shareUrl), { signal: ctrl.signal });
     } finally { clearTimeout(timer); }
     const data = await api.json().catch(() => ({}));
-    if (!api.ok || !data.uri) throw new Error(data.message || '服务端解析失败');
+    if (!api.ok || (!data.uri && !data.images)) throw new Error(data.message || '服务端解析失败');
     render(data);
     msg('');
   } catch (e) {
@@ -39,6 +39,18 @@ function render(info) {
   const mk = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
   if (info.title) box.appendChild(mk('h3', '', info.title));
   if (info.author) box.appendChild(mk('p', 'meta', '作者：' + info.author));
+  if (info.type === 'image' && info.images) {
+    info.images.forEach((im, i) => {
+      const img = document.createElement('img');
+      img.src = im.url; img.loading = 'lazy'; img.alt = '图 ' + (i + 1);
+      box.appendChild(img);
+      const a = mk('a', 'dl' + (i ? ' ghost' : ''), '⬇ 下载第 ' + (i + 1) + ' 张');
+      a.href = im.download; a.target = '_blank'; a.rel = 'noopener';
+      box.appendChild(a);
+    });
+    box.appendChild(mk('p', 'meta', '共 ' + info.images.length + ' 张，逐张下载；也可以长按图片保存。'));
+    return;
+  }
   const ratios = [['1080p 高清', '1080p'], ['720p', '720p'], ['540p', '540p']];
   const play = (r) => (info.urls && info.urls[r]) ||
     'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + encodeURIComponent(info.uri) + '&ratio=' + r + '&line=0';
