@@ -1,3 +1,5 @@
+**[中文](README.md) | [English](README.en.md)**
+
 <div align="center">
 
 ![抖音解析站](assets/banner.webp)
